@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block titulo %}Añadir película · Universo Cinematográfico{% endblock %}
+
+{% block contenido %}
+<main class="container py-4">
+    <h2 class="mb-4">Añadir película</h2>
+
+    <div class="row">
+        <div class="col-12 col-lg-8">
+            <section class="panel">
+                <form action="{{ url_for('nueva_pelicula') }}"
+                      method="POST"
+                      enctype="multipart/form-data">
+                    <label class="form-label">Título</label>
+                    <input class="form-control mb-3"
+                           name="titulo" required>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="form-label">Año</label>
+                            <input class="form-control mb-3"
+                                   type="number"
+                                   name="anio"
+                                   min="1888"
+                                   max="2100">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Duración (min)</label>
+                            <input class="form-control mb-3"
+                                   type="number"
+                                   name="duracion"
+                                   min="1">
+                        </div>
+                    </div>
+
+                    <label class="form-label">Universo</label>
+                    <select class="form-select mb-3"
+                            name="id_universo" required>
+                        <option value="">Selecciona un universo</option>
+                        {% for universo in universos %}
+                            <option value="{{ universo['id_universo'] }}">
+                                {{ universo['nombre'] }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <label class="form-label">Fase</label>
+                    <select class="form-select mb-3" name="id_fase">
+                        <option value="">Sin fase</option>
+                        {% for fase in fases %}
+                            <option value="{{ fase['id_fase'] }}">
+                                {{ fase['universo'] }} -
+                                {{ fase['nombre'] }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <label class="form-label">Portada</label>
+                    <input class="form-control mb-1"
+                           id="portadaArchivo"
+                           type="file"
+                           name="portada_archivo"
+                           accept="image/*">
+                    <div class="form-text mb-3">
+                        Elige una imagen de tu dispositivo (JPG, PNG, WebP,
+                        GIF, BMP...). Máximo 8 MB.
+                    </div>
+
+                    <img id="vistaPrevia"
+                         alt="Vista previa de la portada"
+                         hidden
+                         class="mb-3"
+                         style="max-height: 260px; border-radius: 10px;">
+
+                    <label class="form-label">Sinopsis</label>
+                    <textarea class="form-control mb-3"
+                              name="sinopsis" rows="3"></textarea>
+
+                    <label class="form-label">Enlace del tráiler</label>
+                    <input class="form-control mb-3"
+                           type="url"
+                           name="trailer"
+                           placeholder="https://www.youtube.com/...">
+
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-danger">
+                            Registrar película
+                        </button>
+                        <a class="btn btn-secondary"
+                           href="{{ url_for('inicio') }}">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const entrada = document.getElementById("portadaArchivo");
+    const vista = document.getElementById("vistaPrevia");
+    const LIMITE = 8 * 1024 * 1024;
+
+    entrada.addEventListener("change", function () {
+        if (vista.dataset.url) {
+            URL.revokeObjectURL(vista.dataset.url);
+            vista.dataset.url = "";
+        }
+
+        const archivo = entrada.files[0];
+
+        if (!archivo) {
+            vista.hidden = true;
+            return;
+        }
+
+        if (archivo.size > LIMITE) {
+            alert("La imagen pesa más de 8 MB. Elige una más pequeña.");
+            entrada.value = "";
+            vista.hidden = true;
+            return;
+        }
+
+        const url = URL.createObjectURL(archivo);
+        vista.dataset.url = url;
+        vista.onerror = function () { vista.hidden = true; };
+        vista.src = url;
+        vista.hidden = false;
+    });
+});
+</script>
+{% endblock %}

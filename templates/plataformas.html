@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block titulo %}Plataformas · Universo Cinematográfico{% endblock %}
+
+{% block contenido %}
+<main class="container py-4">
+    <h2 class="mb-4">Plataformas</h2>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-4">
+            <section class="panel h-100">
+                <h3>Nueva plataforma</h3>
+
+                <form action="{{ url_for('nueva_plataforma') }}"
+                      method="POST">
+                    <label class="form-label">Nombre</label>
+                    <input class="form-control mb-3"
+                           name="nombre"
+                           minlength="2"
+                           maxlength="40"
+                           required
+                           placeholder="Ej. Crunchyroll">
+
+                    <label class="form-label">Dominio</label>
+                    <input class="form-control mb-1"
+                           name="dominio"
+                           required
+                           placeholder="Ej. crunchyroll.com">
+                    <div class="form-text mb-3">
+                        Solo el dominio, sin https:// ni barras. Los enlaces
+                        de esa plataforma deberán pertenecer a él.
+                    </div>
+
+                    <button class="btn btn-danger w-100">
+                        Registrar plataforma
+                    </button>
+                </form>
+            </section>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            <section class="panel h-100">
+                <h3>Plataformas registradas</h3>
+
+                {% if plataformas %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-striped mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Dominio</th>
+                                    <th>Enlaces</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in plataformas %}
+                                    <tr>
+                                        <td>{{ p['nombre'] }}</td>
+                                        <td>{{ p['dominio'] }}</td>
+                                        <td>{{ p['n_enlaces'] }}</td>
+                                        <td class="text-end">
+                                            <form action="{{ url_for('eliminar_plataforma', id_plataforma=p['id_plataforma']) }}"
+                                                  method="POST"
+                                                  onsubmit="return confirm('¿Eliminar esta plataforma? También se quitarán sus {{ p['n_enlaces'] }} enlace(s).');">
+                                                <button class="btn btn-outline-danger btn-sm">
+                                                    Eliminar
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="mb-0">Aún no hay plataformas registradas.</p>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</main>
+{% endblock %}
